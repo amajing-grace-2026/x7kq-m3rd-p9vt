@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Seberapa Entrepreneur kamu?</title>
+<meta name="description" content="Tes 36 soal untuk melihat level entrepreneur kamu dari 12 parameter.">
+<meta name="theme-color" content="#0ea5e9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root { --txt:#1f2937; --mut:#6b7280; --garis:#e5e7eb; --biru:#0ea5e9; --oranye:#f97316; --bg:#ffffff; --kartu:#f9fafb; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--txt); background:var(--bg); line-height:1.6; }
+  header, main, footer { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  header { padding-top: 24px; }
+  h1 { font-size: 24px; margin: 8px 0 4px; font-weight: 600; }
+  h2 { font-size: 18px; margin: 20px 0 8px; font-weight: 600; }
+  p { margin: 8px 0; }
+  .mut { color: var(--mut); font-size: 14px; }
+  .kartu { background: var(--kartu); border: 1px solid var(--garis); border-radius: 12px; padding: 16px; margin: 12px 0; }
+  .btn { display:inline-block; border:1px solid var(--garis); background:#fff; color:var(--txt); border-radius:10px; padding:10px 16px; font-size:15px; cursor:pointer; text-decoration:none; font-family:inherit; }
+  .btn.utama { background: var(--biru); border-color: var(--biru); color:#fff; font-weight:600; }
+  .btn:disabled { opacity:.5; cursor:default; }
+  .opsi { display:grid; gap:8px; margin-top:12px; }
+  .opsi button { text-align:left; border:1px solid var(--garis); background:#fff; border-radius:10px; padding:12px 14px; font-size:15px; cursor:pointer; font-family:inherit; color:var(--txt); }
+  .opsi button:hover { border-color: var(--biru); }
+  .opsi button.pilih { border:2px solid var(--biru); background:#f0f9ff; }
+  .progres { height: 8px; background: var(--garis); border-radius: 999px; overflow: hidden; margin: 12px 0; }
+  .progres i { display:block; height:100%; background: var(--biru); width:0; transition: width .2s; }
+  .bar { height: 8px; background: var(--garis); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+  .bar i { display:block; height:100%; background: var(--biru); }
+  .baris { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  .nav { display:flex; justify-content:space-between; gap:8px; margin-top:16px; flex-wrap:wrap; }
+  .sembunyi { display:none !important; }
+  .param { display:grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 8px 0; border-bottom: 1px solid var(--garis); }
+  .param:last-child { border-bottom:0; }
+  .param b { font-weight:600; }
+  .tips { margin: 6px 0 0 18px; padding:0; }
+  .tips li { margin: 4px 0; }
+  svg text { font-family: system-ui, sans-serif; }
+  footer { border-top: 1px solid var(--garis); margin-top: 32px; padding-top: 16px; padding-bottom: 32px; font-size: 14px; color: var(--mut); }
+  footer a { color: var(--biru); }
+  #toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--txt); color:#fff; padding: 10px 14px; border-radius: 10px; font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Seberapa Entrepreneur kamu?</h1>
+  <p class="mut">36 soal, 12 parameter. Jawab sesuai kebiasaanmu yang sebenarnya, bukan yang ingin kamu lakukan.</p>
+</header>
+
+<main>
+  <!-- layar awal -->
+  <section id="mulai" class="kartu">
+    <p>Tes ini memberi skor 0–100 untuk setiap parameter, lalu menampilkannya dalam diagram radar.</p>
+    <p class="mut">Hasil hanya disimpan di perangkat ini. Tidak ada data yang dikirim ke server.</p>
+    <div class="nav">
+      <button class="btn utama" id="btnMulai">Mulai tes</button>
+    </div>
+  </section>
+
+  <!-- layar soal -->
+  <section id="soal" class="sembunyi">
+    <div class="baris"><span class="mut" id="infoSoal"></span><span class="mut" id="infoParam"></span></div>
+    <div class="progres"><i id="isiProgres"></i></div>
+    <div class="kartu">
+      <p id="teksSoal" style="font-size:17px;font-weight:600;margin:0"></p>
+      <div class="opsi" id="opsi"></div>
+    </div>
+    <div class="nav">
+      <button class="btn" id="btnPrev">← Sebelumnya</button>
+      <button class="btn utama" id="btnNext" disabled>Berikutnya →</button>
+    </div>
+  </section>
+
+  <!-- layar hasil -->
+  <section id="hasil" class="sembunyi">
+    <div class="kartu" style="text-align:center">
+      <div class="mut">Skor keseluruhan</div>
+      <div style="font-size:44px;font-weight:700;line-height:1.1" id="skorTotal">0</div>
+      <div style="font-weight:600" id="levelTotal"></div>
+    </div>
+    <div class="kartu">
+      <svg id="radar" viewBox="0 0 1000 680" width="100%" role="img">
+        <title>Diagram radar 12 parameter kewirausahaan</title>
+        <desc>Oranye menunjukkan potensi 100. Biru menunjukkan skor kamu.</desc>
+      </svg>
+      <p class="mut" style="text-align:center;margin:4px 0 0"><span style="color:#f97316">■</span> Potensi 100 &nbsp; <span style="color:#0ea5e9">■</span> Skor kamu</p>
+    </div>
+
+    <h2>Skor per parameter</h2>
+    <div class="kartu" id="daftarParam"></div>
+
+    <h2>Yang kuat</h2>
+    <div class="kartu" id="kuat"></div>
+
+    <h2>Yang perlu diperkuat</h2>
+    <div class="kartu" id="lemah"></div>
+
+    <div class="nav">
+      <button class="btn" id="btnUlang">Ulangi tes</button>
+      <button class="btn" id="btnSalin">Salin hasil</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Dibuat oleh <b>Amajing Labs</b>.</p>
+  <p>
+    <a href="https://forms.gle/fZAtNMCwKqhQhgpKA" target="_blank" rel="noopener">💬 Kirim masukan</a> ·
+    <a href="https://saweria.co/amajinglabs" target="_blank" rel="noopener">☕ Traktir kopi</a>
+  </p>
+  <p>Tes ini adalah alat refleksi, bukan jaminan keberhasilan usaha.</p>
+</footer>
+<div id="toast" class="sembunyi"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---------- data ----------
+  var PARAM = [
+    'Ide & kreativitas', 'Eksekusi', 'Keingintahuan & belajar', 'Pemahaman pasar lokal',
+    'Penjualan & closing', 'Pemasaran & brand', 'Keuangan & unit economics', 'Validasi ke pembeli nyata',
+    'Fokus & menyelesaikan', 'Critical thinking', 'Kepemimpinan & delegasi', 'Disiplin & manajemen risiko'
+  ];
+  var TIPS = [
+    'Tulis 10 masalah yang kamu lihat tiap minggu, lalu pilih satu untuk diuji.',
+    'Tetapkan tenggat mingguan dan rilis versi paling kecil yang bisa dipakai.',
+    'Pilih satu keterampilan dan latih 20 menit tiap hari, catat hasilnya.',
+    'Ajak bicara 10 calon pembeli minggu ini dan catat keluhan mereka.',
+    'Tanyakan langsung apa yang membuat calon pembeli belum memutuskan.',
+    'Tentukan satu pesan dan satu saluran, lalu konsisten selama 30 hari.',
+    'Pisahkan rekening usaha dan pribadi, lalu catat setiap transaksi.',
+    'Minta 5 orang yang belum mengenalmu membayar atau mendaftar sebelum membuat produk penuh.',
+    'Pilih satu proyek utama dan tunda yang lain sampai selesai.',
+    'Sebelum memutuskan, tuliskan dua alternatif dan bukti pendukungnya.',
+    'Delegasikan satu tugas kecil dengan instruksi tertulis dan tenggat.',
+    'Tentukan batas kerugian maksimal dan rencana cadangan yang sederhana.'
+  ];
+  // 36 soal: 3 per parameter, urut sesuai PARAM. Pilihan a–d bernilai 0–3.
+  var SOAL = [
+    ['Kamu melihat orang kesulitan memesan makanan di kantor. Apa yang kamu lakukan?', ['Tidak ada yang bisa dilakukan, itu bukan urusanku.', 'Memikirkan solusi yang bagus, lalu mungkin cerita ke teman.', 'Mencatat masalahnya dan mencari beberapa cara yang bisa dicoba.', 'Mencatat masalahnya, mencari cara, dan menguji satu solusi kecil dalam seminggu.']],
+    ['Diminta 10 ide usaha untuk daerahmu, apa yang bisa kamu berikan?', ['Tidak bisa menyebut satu pun.', '1–2 ide yang biasa saja.', '5 ide dengan alasan singkat.', '10 ide, masing-masing dengan siapa pembelinya dan kenapa mereka mau membeli.']],
+    ['Ide yang kamu sukai dibilang temanmu sudah banyak. Kamu?', ['Batal.', 'Tetap jalan tanpa perubahan.', 'Mencari pembeda kecil.', 'Mencari celah yang belum digarap pesaing, lalu mengujinya ke calon pembeli.']],
+    ['Seminggu setelah punya ide produk, kondisinya?', ['Masih ide di kepala.', 'Ada catatan tertulis.', 'Ada prototipe kasar.', 'Ada versi yang sudah bisa dipakai orang lain.']],
+    ['Proyekmu tertunda karena menunggu sesuatu yang sempurna. Biasanya kamu?', ['Menunggu.', 'Menunggu sambil mencari informasi.', 'Memulai dengan versi minimal dan merevisinya.', 'Menetapkan tenggat dan merilis versi minimal.']],
+    ['Kamu punya 3 pekerjaan dan 1 jam. Kamu?', ['Membuka semuanya dan tidak ada yang selesai.', 'Memilih yang paling menyenangkan.', 'Memilih yang paling mendesak.', 'Memilih yang paling berdampak dan menyelesaikannya.']],
+    ['Kamu menemukan bidang baru yang asing. Langkah pertamamu?', ['Mengabaikannya.', 'Melihat sebentar.', 'Mencari tahu dasar-dasarnya.', 'Mencari tahu, mencoba praktik kecil, dan bertanya ke ahli.']],
+    ['Kapan terakhir kamu belajar keterampilan baru?', ['Lebih dari setahun lalu.', '6–12 bulan lalu.', '1–6 bulan lalu.', 'Dalam sebulan terakhir, dan kamu mencatat hasilnya.']],
+    ['Kamu melakukan kesalahan penting. Reaksimu?', ['Menyalahkan keadaan.', 'Minta maaf lalu lupa.', 'Mencari sebabnya.', 'Mencari sebabnya, mencatatnya, dan mengubah cara kerja agar tidak terulang.']],
+    ['Kamu ingin berjualan di daerahmu. Apa yang kamu ketahui tentang calon pembeli?', ['Hampir tidak tahu.', 'Tahu sedikit.', 'Tahu kebiasaan dan harga pesaing.', 'Tahu kebiasaan, daya beli, waktu mereka membeli, dan keluhan mereka.']],
+    ['Pesaing menurunkan harga. Kamu?', ['Ikut menurunkan tanpa berpikir.', 'Tidak melakukan apa pun.', 'Membandingkan nilai produkmu dengan harga mereka.', 'Memeriksa apa yang pelanggan benar-benar hargai, lalu merespons dengan nilai, bukan hanya harga.']],
+    ['Untuk mengetahui kebutuhan pelanggan, kamu?', ['Menebak.', 'Bertanya ke teman.', 'Menyebar kuesioner singkat.', 'Berbincang langsung dengan puluhan calon pembeli.']],
+    ['Calon pembeli berkata "Saya pikir-pikir dulu". Kamu?', ['Diam.', 'Menerima begitu saja.', 'Menanyakan keberatannya.', 'Menanyakan keberatannya, menjawabnya, dan menetapkan langkah berikutnya.']],
+    ['Setelah presentasi 30 menit, calon pembeli belum memberi jawaban jelas. Kamu?', ['Tidak tahu harus berkata apa.', 'Menunggu.', 'Menawarkan diskon.', 'Bertanya, "Apa yang perlu terjadi agar kamu bisa memutuskan hari ini?"']],
+    ['Berapa kali kamu menawarkan produk ke calon pembeli dalam sebulan terakhir?', ['Hampir tidak pernah.', 'Beberapa kali.', 'Rutin setiap minggu.', 'Terjadwal dan setiap prospek dicatat.']],
+    ['Kamu ingin orang mengenal produkmu. Yang pertama kamu lakukan?', ['Belum ada.', 'Mengunggah sesekali.', 'Posting secara rutin.', 'Merencanakan pesan dan saluran berdasarkan siapa pembelinya.']],
+    ['Orang yang pernah membeli darimu?', ['Tidak tahu harus berkata apa.', 'Kadang merekomendasikan.', 'Sering merekomendasikan.', 'Aktif merekomendasikan dan bersedia memberi testimoni.']],
+    ['Bagaimana orang yang belum mengenalmu melihat usahamu?', ['Tidak ada kesan.', 'Ada, tapi tidak konsisten.', 'Konsisten dalam satu–dua hal.', 'Konsisten dalam nama, pesan, kualitas, dan layanan.']],
+    ['Kamu menjual produk Rp100.000. Biaya bahan Rp60.000 dan biaya lain Rp10.000 per unit. Berapa untung per unit?', ['Tidak tahu.', 'Kira-kira.', 'Benar, tetapi tidak memperhitungkan biaya tetap.', 'Benar, dan tahu titik impasnya.']],
+    ['Uang usaha dan uang pribadimu?', ['Tercampur.', 'Sering tercampur.', 'Dicatat, tetapi tidak rutin.', 'Dipisah dan dicatat setiap minggu.']],
+    ['Sebelum mengeluarkan uang untuk usaha, kamu biasanya?', ['Tidak menghitung.', 'Menghitung sekilas.', 'Menghitung dasarnya.', 'Membuat proyeksi dan skenario jika hasilnya buruk.']],
+    ['Kamu punya ide produk baru. Cara mengujinya?', ['Langsung dibuat.', 'Bertanya ke teman.', 'Survei kecil.', 'Meminta calon pembeli mendaftar atau membayar dulu.']],
+    ['Teman memberi tanggapan positif terhadap ide itu. Kamu?', ['Langsung percaya.', 'Senang saja.', 'Curiga, tapi tetap melanjutkan.', 'Mengujinya lagi ke pembeli sungguhan yang belum mengenal kamu.']],
+    ['Pelanggan yang sudah membayar kembali membeli. Kamu?', ['Tidak tahu.', 'Kadang tahu.', 'Sering tahu, tapi tidak dicatat.', 'Tahu, dicatat, dan tahu alasannya.']],
+    ['Berapa proyek usaha yang sedang kamu kerjakan bersamaan?', ['Lebih dari 5.', '4–5.', '2–3.', '1 utama dengan paling banyak 1 pendukung.']],
+    ['Seberapa sering proyekmu selesai dan dirilis?', ['Jarang.', 'Kadang.', 'Sering selesai, tapi lama.', 'Biasanya selesai dan dirilis tepat waktu.']],
+    ['Ide baru muncul saat proyek berjalan. Kamu?', ['Langsung dikerjakan.', 'Ikut mengerjakan.', 'Mencatat sebagian.', 'Mencatat ke daftar, tetap fokus.']],
+    ['Data penjualan turun 20%. Kamu?', ['Panik.', 'Menyalahkan musim.', 'Mencari satu penyebab.', 'Mengecek beberapa kemungkinan dan menguji yang paling mungkin.']],
+    ['Sumber informasi yang kamu pakai?', ['Yang paling ramai dibicarakan.', 'Yang paling kamu sukai.', 'Satu sumber saja, dicek sekilas.', 'Beberapa sumber, dan kamu melihat kemungkinan bias-nya.']],
+    ['Keputusan besar yang kamu ambil?', ['Ikut kata orang.', 'Berdasarkan perasaan.', 'Berdasarkan data yang sedikit.', 'Berdasarkan data dan skenario, dengan syarat yang jelas.']],
+    ['Ada tugas yang bisa dikerjakan orang lain. Kamu?', ['Kerjakan sendiri.', 'Kadang minta bantuan.', 'Sering delegasi tanpa instruksi jelas.', 'Delegasi dengan instruksi, tenggat, dan cara memeriksa.']],
+    ['Tim tidak sepakat. Kamu?', ['Diam.', 'Menghindar.', 'Memaksakan kehendak.', 'Mendengar, menimbang, dan memutuskan dengan alasan jelas.']],
+    ['Kamu punya tim atau mitra?', ['Tidak.', 'Satu orang tanpa peran jelas.', 'Beberapa orang dengan peran kabur.', 'Peran jelas dan ada pertemuan rutin.']],
+    ['Legalitas dan perjanjian usahamu?', ['Tidak pernah dipikirkan.', 'Nanti saja.', 'Dipikirkan saat ada masalah.', 'Disiapkan sejak awal, sederhana tapi jelas.']],
+    ['Kas atau persediaan usahamu?', ['Tidak tahu.', 'Kira-kira.', 'Dicatat sebagian.', 'Dicatat dan dicek rutin.']],
+    ['Rencana cadangan jika usaha gagal bulan ini?', ['Tidak ada.', 'Ada keinginan saja.', 'Ada rencana kasar.', 'Ada batas kerugian yang ditentukan.']]
+  ];
+  var KUNCI_LEVEL = [[40, 'Rendah'], [70, 'Berkembang'], [90, 'Kuat'], [101, 'Sangat kuat']];
+  var KUNCI_TOTAL = [[40, 'Masih tahap awal'], [60, 'Sedang berkembang'], [80, 'Siap mencoba lebih serius'], [101, 'Siap berjalan']];
+  var SIMPAN = 'seberapaEntrepreneur.v1';
+
+  // ---------- util ----------
+  function $(id) { return document.getElementById(id); }
+  function tampil(id, ya) { $(id).classList.toggle('sembunyi', !ya); }
+  function bandingkan(tabel, nilai) { for (var i = 0; i < tabel.length; i++) if (nilai < tabel[i][0]) return tabel[i][1]; return tabel[tabel.length - 1][1]; }
+  function toast(t) { var el = $('toast'); el.textContent = t; el.classList.remove('sembunyi'); clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.add('sembunyi'); }, 2200); }
+  function simpanJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function ambilJSON(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+
+  // ---------- keadaan ----------
+  var jawab = new Array(SOAL.length).fill(null), i = 0;
+
+  function hitungSkor() {
+    var skor = [];
+    for (var p = 0; p < PARAM.length; p++) {
+      var total = 0;
+      for (var k = 0; k < 3; k++) { var n = p * 3 + k; total += (jawab[n] == null ? 0 : jawab[n]); }
+      skor.push(Math.round(total / 9 * 100));
+    }
+    var rata = Math.round(skor.reduce(function (a, b) { return a + b; }, 0) / skor.length);
+    return { param: skor, total: rata };
+  }
+
+  // ---------- layar soal ----------
+  function tampilSoal() {
+    var s = SOAL[i], p = Math.floor(i / 3);
+    $('infoSoal').textContent = 'Soal ' + (i + 1) + ' dari ' + SOAL.length;
+    $('infoParam').textContent = PARAM[p];
+    $('isiProgres').style.width = ((i + (jawab[i] == null ? 0 : 1)) / SOAL.length * 100) + '%';
+    $('teksSoal').textContent = s[0];
+    var box = $('opsi'); box.innerHTML = '';
+    s[1].forEach(function (teks, k) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = String.fromCharCode(97 + k) + ') ' + teks;
+      if (jawab[i] === k) b.className = 'pilih';
+      b.onclick = function () { jawab[i] = k; simpanJSON(SIMPAN, { jawab: jawab, i: i }); tampilSoal(); };
+      box.appendChild(b);
+    });
+    $('btnPrev').disabled = i === 0;
+    $('btnNext').disabled = jawab[i] == null;
+    $('btnNext').textContent = i === SOAL.length - 1 ? 'Lihat hasil' : 'Berikutnya →';
+  }
+
+  function mulai(lanjut) {
+    if (!lanjut) { jawab = new Array(SOAL.length).fill(null); i = 0; }
+    tampil('mulai', false); tampil('hasil', false); tampil('soal', true);
+    tampilSoal();
+    window.scrollTo(0, 0);
+  }
+
+  $('btnMulai').onclick = function () { mulai(false); };
+  $('btnPrev').onclick = function () { if (i > 0) { i--; simpanJSON(SIMPAN, { jawab: jawab, i: i }); tampilSoal(); window.scrollTo(0, 0); } };
+  $('btnNext').onclick = function () {
+    if (jawab[i] == null) return;
+    if (i < SOAL.length - 1) { i++; simpanJSON(SIMPAN, { jawab: jawab, i: i }); tampilSoal(); window.scrollTo(0, 0); }
+    else tampilHasil();
+  };
+
+  // ---------- diagram radar (sama gaya dengan bagan sebelumnya) ----------
+  function gambarRadar(skor) {
+    var svg = $('radar'), NS = 'http://www.w3.org/2000/svg', n = PARAM.length, cx = 500, cy = 340, R = 220;
+    while (svg.childNodes.length > 2) svg.removeChild(svg.lastChild);
+    function ang(k) { return (-90 + 360 * k / n) * Math.PI / 180; }
+    function pt(k, v) { return [cx + R * v / 100 * Math.cos(ang(k)), cy + R * v / 100 * Math.sin(ang(k))]; }
+    function el(tag, attrs, teks) {
+      var e = document.createElementNS(NS, tag);
+      for (var a in attrs) e.setAttribute(a, attrs[a]);
+      if (teks !== undefined) e.textContent = teks;
+      svg.appendChild(e); return e;
+    }
+    function poli(vals, attrs) {
+      return el('polygon', Object.assign({ points: vals.map(function (v, k) { return pt(k, v).join(','); }).join(' ') }, attrs));
+    }
+    [25, 50, 75, 100].forEach(function (k) {
+      poli(PARAM.map(function () { return k; }), { fill: 'none', stroke: '#d1d5db', 'stroke-width': 1, 'stroke-dasharray': k < 100 ? '4 4' : 'none' });
+    });
+    PARAM.forEach(function (_, k) { var p = pt(k, 100); el('line', { x1: cx, y1: cy, x2: p[0], y2: p[1], stroke: '#d1d5db', 'stroke-width': 1 }); });
+    poli(PARAM.map(function () { return 100; }), { fill: 'rgba(249,115,22,0.06)', stroke: '#f97316', 'stroke-width': 2.5 });
+    poli(skor, { fill: 'rgba(14,165,233,0.2)', stroke: '#0ea5e9', 'stroke-width': 2.5 });
+    skor.forEach(function (v, k) { var p = pt(k, v); el('circle', { cx: p[0], cy: p[1], r: 4.5, fill: '#0ea5e9' }); });
+    PARAM.forEach(function (nama, k) {
+      var a = ang(k), c = Math.cos(a), s = Math.sin(a), lx = cx + 245 * c, ly = cy + 245 * s;
+      var anchor = c > 0.3 ? 'start' : (c < -0.3 ? 'end' : 'middle');
+      var t = el('text', { x: lx, y: ly - (s > 0.5 ? 0 : s < -0.5 ? 16 : 8), 'text-anchor': anchor, fill: '#0284c7', 'font-size': 13, 'font-weight': 500 }, nama);
+      var t2 = document.createElementNS(NS, 'tspan');
+      t2.setAttribute('x', lx); t2.setAttribute('dy', '18'); t2.setAttribute('fill', '#374151');
+      t2.textContent = skor[k] + ' / 100';
+      t.appendChild(t2);
+    });
+  }
+
+  // ---------- layar hasil ----------
+  function tampilHasil() {
+    var hs = hitungSkor();
+    simpanJSON(SIMPAN + '.hasil', { skor: hs, waktu: Date.now() });
+    tampil('soal', false); tampil('hasil', true);
+    $('skorTotal').textContent = hs.total;
+    $('levelTotal').textContent = bandingkan(KUNCI_TOTAL, hs.total);
+    gambarRadar(hs.param);
+
+    var daftar = '';
+    hs.param.forEach(function (v, k) {
+      daftar += '<div class="param"><b>' + PARAM[k] + '</b><span>' + v + ' · ' + bandingkan(KUNCI_LEVEL, v) + '</span>' +
+        '<div class="bar" style="grid-column:1 / -1"><i style="width:' + v + '%"></i></div></div>';
+    });
+    $('daftarParam').innerHTML = daftar;
+
+    var urut = hs.param.map(function (v, k) { return { k: k, v: v }; }).sort(function (a, b) { return b.v - a.v; });
+    var kuat = urut.slice(0, 3), lemah = urut.slice(-3).reverse();
+    $('kuat').innerHTML = '<ul class="tips">' + kuat.map(function (x) { return '<li><b>' + PARAM[x.k] + '</b> (' + x.v + ')</li>'; }).join('') + '</ul>' +
+      '<p class="mut">Pertahankan dan pakai kekuatan ini untuk menutup kelemahanmu.</p>';
+    $('lemah').innerHTML = '<ul class="tips">' + lemah.map(function (x) { return '<li><b>' + PARAM[x.k] + '</b> (' + x.v + '): ' + TIPS[x.k] + '</li>'; }).join('') + '</ul>';
+    window.scrollTo(0, 0);
+  }
+
+  $('btnUlang').onclick = function () { if (confirm('Mulai tes dari awal? Jawaban sebelumnya akan dihapus.')) { localStorage.removeItem(SIMPAN); mulai(false); } };
+  $('btnSalin').onclick = function () {
+    var hs = hitungSkor();
+    var teks = 'Seberapa Entrepreneur kamu? Skor: ' + hs.total + '/100\n' + PARAM.map(function (p, k) { return p + ': ' + hs.param[k]; }).join('\n');
+    if (navigator.clipboard) navigator.clipboard.writeText(teks).then(function () { toast('Hasil disalin.'); }, function () { toast('Gagal menyalin.'); });
+    else toast('Browser tidak mendukung salin.');
+  };
+
+  // ---------- mulai ----------
+  var tersimpan = ambilJSON(SIMPAN);
+  if (tersimpan && tersimpan.jawab) {
+    jawab = tersimpan.jawab; i = Math.min(tersimpan.i || 0, SOAL.length - 1);
+    if (jawab.every(function (x) { return x != null; }) && ambilJSON(SIMPAN + '.hasil')) { tampilHasil(); }
+    else if (jawab.some(function (x) { return x != null; })) { mulai(true); }
+  }
+
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>
