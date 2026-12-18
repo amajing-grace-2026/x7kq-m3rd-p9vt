@@ -24,6 +24,7 @@
   .btn { display:inline-block; border:1px solid var(--garis); background:#fff; color:var(--txt); border-radius:10px; padding:10px 16px; font-size:15px; cursor:pointer; text-decoration:none; font-family:inherit; }
   .btn.utama { background: var(--biru); border-color: var(--biru); color:#fff; font-weight:600; }
   .btn:disabled { opacity:.5; cursor:default; }
+  .masukan { border:1px solid var(--garis); border-radius:10px; padding:9px 12px; font-size:15px; font-family:inherit; width:100%; max-width:220px; }
   .opsi { display:grid; gap:8px; margin-top:12px; }
   .opsi button { text-align:left; border:1px solid var(--garis); background:#fff; border-radius:10px; padding:12px 14px; font-size:15px; cursor:pointer; font-family:inherit; color:var(--txt); }
   .opsi button:hover { border-color: var(--biru); }
@@ -40,6 +41,15 @@
   .param b { font-weight:600; }
   .tips { margin: 6px 0 0 18px; padding:0; }
   .tips li { margin: 4px 0; }
+  .analisa { padding: 12px 0; border-bottom: 1px solid var(--garis); }
+  .analisa:last-child { border-bottom: 0; }
+  .lencana { display:inline-block; font-size:12px; border-radius:999px; padding:2px 10px; margin-left:6px; vertical-align:middle; }
+  .l3 { background:#dcfce7; color:#166534; }
+  .l2 { background:#fef9c3; color:#854d0e; }
+  .l1 { background:#ffedd5; color:#9a3412; }
+  .l0 { background:#fee2e2; color:#991b1b; }
+  .pilihan { font-size:14px; color:var(--txt); margin:4px 0; }
+  .catatan { font-size:14px; color:var(--txt); background:#fff; border-left:3px solid var(--biru); padding:8px 12px; margin:6px 0 0; border-radius:0 8px 8px 0; }
   svg text { font-family: system-ui, sans-serif; }
   footer { border-top: 1px solid var(--garis); margin-top: 32px; padding-top: 16px; padding-bottom: 32px; font-size: 14px; color: var(--mut); }
   footer a { color: var(--biru); }
@@ -55,10 +65,14 @@
 <main>
   <!-- layar awal -->
   <section id="mulai" class="kartu">
-    <p>Tes ini memberi skor 0–100 untuk setiap parameter, lalu menampilkannya dalam diagram radar.</p>
+    <p>Tes ini memberi skor 0–100 untuk setiap parameter, lalu menampilkannya dalam diagram radar. Di akhir, kamu juga mendapat catatan untuk setiap jawaban.</p>
     <p class="mut">Hasil hanya disimpan di perangkat ini. Tidak ada data yang dikirim ke server.</p>
     <div class="nav">
       <button class="btn utama" id="btnMulai">Mulai tes</button>
+    </div>
+    <div class="nav" style="margin-top:8px">
+      <input class="masukan" id="kodeCepat" type="text" autocomplete="off" placeholder="Kode lewati ke hasil">
+      <button class="btn" id="btnKode">Buka hasil</button>
     </div>
   </section>
 
@@ -99,6 +113,10 @@
 
     <h2>Yang perlu diperkuat</h2>
     <div class="kartu" id="lemah"></div>
+
+    <h2>Analisa jawabanmu</h2>
+    <p class="mut">Setiap jawaban punya catatan. Jawaban yang belum paling kuat tidak berarti salah. Itu peluang untuk berlatih.</p>
+    <div class="kartu" id="analisa"></div>
 
     <div class="nav">
       <button class="btn" id="btnUlang">Ulangi tes</button>
@@ -141,51 +159,233 @@
     'Delegasikan satu tugas kecil dengan instruksi tertulis dan tenggat.',
     'Tentukan batas kerugian maksimal dan rencana cadangan yang sederhana.'
   ];
-  // 36 soal: 3 per parameter, urut sesuai PARAM. Pilihan a–d bernilai 0–3.
+  // 36 soal: [teks, [opsi a–d], [catatan a–d]]. Pilihan a–d bernilai 0–3.
   var SOAL = [
-    ['Kamu melihat orang kesulitan memesan makanan di kantor. Apa yang kamu lakukan?', ['Tidak ada yang bisa dilakukan, itu bukan urusanku.', 'Memikirkan solusi yang bagus, lalu mungkin cerita ke teman.', 'Mencatat masalahnya dan mencari beberapa cara yang bisa dicoba.', 'Mencatat masalahnya, mencari cara, dan menguji satu solusi kecil dalam seminggu.']],
-    ['Diminta 10 ide usaha untuk daerahmu, apa yang bisa kamu berikan?', ['Tidak bisa menyebut satu pun.', '1–2 ide yang biasa saja.', '5 ide dengan alasan singkat.', '10 ide, masing-masing dengan siapa pembelinya dan kenapa mereka mau membeli.']],
-    ['Ide yang kamu sukai dibilang temanmu sudah banyak. Kamu?', ['Batal.', 'Tetap jalan tanpa perubahan.', 'Mencari pembeda kecil.', 'Mencari celah yang belum digarap pesaing, lalu mengujinya ke calon pembeli.']],
-    ['Seminggu setelah punya ide produk, kondisinya?', ['Masih ide di kepala.', 'Ada catatan tertulis.', 'Ada prototipe kasar.', 'Ada versi yang sudah bisa dipakai orang lain.']],
-    ['Proyekmu tertunda karena menunggu sesuatu yang sempurna. Biasanya kamu?', ['Menunggu.', 'Menunggu sambil mencari informasi.', 'Memulai dengan versi minimal dan merevisinya.', 'Menetapkan tenggat dan merilis versi minimal.']],
-    ['Kamu punya 3 pekerjaan dan 1 jam. Kamu?', ['Membuka semuanya dan tidak ada yang selesai.', 'Memilih yang paling menyenangkan.', 'Memilih yang paling mendesak.', 'Memilih yang paling berdampak dan menyelesaikannya.']],
-    ['Kamu menemukan bidang baru yang asing. Langkah pertamamu?', ['Mengabaikannya.', 'Melihat sebentar.', 'Mencari tahu dasar-dasarnya.', 'Mencari tahu, mencoba praktik kecil, dan bertanya ke ahli.']],
-    ['Kapan terakhir kamu belajar keterampilan baru?', ['Lebih dari setahun lalu.', '6–12 bulan lalu.', '1–6 bulan lalu.', 'Dalam sebulan terakhir, dan kamu mencatat hasilnya.']],
-    ['Kamu melakukan kesalahan penting. Reaksimu?', ['Menyalahkan keadaan.', 'Minta maaf lalu lupa.', 'Mencari sebabnya.', 'Mencari sebabnya, mencatatnya, dan mengubah cara kerja agar tidak terulang.']],
-    ['Kamu ingin berjualan di daerahmu. Apa yang kamu ketahui tentang calon pembeli?', ['Hampir tidak tahu.', 'Tahu sedikit.', 'Tahu kebiasaan dan harga pesaing.', 'Tahu kebiasaan, daya beli, waktu mereka membeli, dan keluhan mereka.']],
-    ['Pesaing menurunkan harga. Kamu?', ['Ikut menurunkan tanpa berpikir.', 'Tidak melakukan apa pun.', 'Membandingkan nilai produkmu dengan harga mereka.', 'Memeriksa apa yang pelanggan benar-benar hargai, lalu merespons dengan nilai, bukan hanya harga.']],
-    ['Untuk mengetahui kebutuhan pelanggan, kamu?', ['Menebak.', 'Bertanya ke teman.', 'Menyebar kuesioner singkat.', 'Berbincang langsung dengan puluhan calon pembeli.']],
-    ['Calon pembeli berkata "Saya pikir-pikir dulu". Kamu?', ['Diam.', 'Menerima begitu saja.', 'Menanyakan keberatannya.', 'Menanyakan keberatannya, menjawabnya, dan menetapkan langkah berikutnya.']],
-    ['Setelah presentasi 30 menit, calon pembeli belum memberi jawaban jelas. Kamu?', ['Tidak tahu harus berkata apa.', 'Menunggu.', 'Menawarkan diskon.', 'Bertanya, "Apa yang perlu terjadi agar kamu bisa memutuskan hari ini?"']],
-    ['Berapa kali kamu menawarkan produk ke calon pembeli dalam sebulan terakhir?', ['Hampir tidak pernah.', 'Beberapa kali.', 'Rutin setiap minggu.', 'Terjadwal dan setiap prospek dicatat.']],
-    ['Kamu ingin orang mengenal produkmu. Yang pertama kamu lakukan?', ['Belum ada.', 'Mengunggah sesekali.', 'Posting secara rutin.', 'Merencanakan pesan dan saluran berdasarkan siapa pembelinya.']],
-    ['Orang yang pernah membeli darimu?', ['Tidak tahu harus berkata apa.', 'Kadang merekomendasikan.', 'Sering merekomendasikan.', 'Aktif merekomendasikan dan bersedia memberi testimoni.']],
-    ['Bagaimana orang yang belum mengenalmu melihat usahamu?', ['Tidak ada kesan.', 'Ada, tapi tidak konsisten.', 'Konsisten dalam satu–dua hal.', 'Konsisten dalam nama, pesan, kualitas, dan layanan.']],
-    ['Kamu menjual produk Rp100.000. Biaya bahan Rp60.000 dan biaya lain Rp10.000 per unit. Berapa untung per unit?', ['Tidak tahu.', 'Kira-kira.', 'Benar, tetapi tidak memperhitungkan biaya tetap.', 'Benar, dan tahu titik impasnya.']],
-    ['Uang usaha dan uang pribadimu?', ['Tercampur.', 'Sering tercampur.', 'Dicatat, tetapi tidak rutin.', 'Dipisah dan dicatat setiap minggu.']],
-    ['Sebelum mengeluarkan uang untuk usaha, kamu biasanya?', ['Tidak menghitung.', 'Menghitung sekilas.', 'Menghitung dasarnya.', 'Membuat proyeksi dan skenario jika hasilnya buruk.']],
-    ['Kamu punya ide produk baru. Cara mengujinya?', ['Langsung dibuat.', 'Bertanya ke teman.', 'Survei kecil.', 'Meminta calon pembeli mendaftar atau membayar dulu.']],
-    ['Teman memberi tanggapan positif terhadap ide itu. Kamu?', ['Langsung percaya.', 'Senang saja.', 'Curiga, tapi tetap melanjutkan.', 'Mengujinya lagi ke pembeli sungguhan yang belum mengenal kamu.']],
-    ['Pelanggan yang sudah membayar kembali membeli. Kamu?', ['Tidak tahu.', 'Kadang tahu.', 'Sering tahu, tapi tidak dicatat.', 'Tahu, dicatat, dan tahu alasannya.']],
-    ['Berapa proyek usaha yang sedang kamu kerjakan bersamaan?', ['Lebih dari 5.', '4–5.', '2–3.', '1 utama dengan paling banyak 1 pendukung.']],
-    ['Seberapa sering proyekmu selesai dan dirilis?', ['Jarang.', 'Kadang.', 'Sering selesai, tapi lama.', 'Biasanya selesai dan dirilis tepat waktu.']],
-    ['Ide baru muncul saat proyek berjalan. Kamu?', ['Langsung dikerjakan.', 'Ikut mengerjakan.', 'Mencatat sebagian.', 'Mencatat ke daftar, tetap fokus.']],
-    ['Data penjualan turun 20%. Kamu?', ['Panik.', 'Menyalahkan musim.', 'Mencari satu penyebab.', 'Mengecek beberapa kemungkinan dan menguji yang paling mungkin.']],
-    ['Sumber informasi yang kamu pakai?', ['Yang paling ramai dibicarakan.', 'Yang paling kamu sukai.', 'Satu sumber saja, dicek sekilas.', 'Beberapa sumber, dan kamu melihat kemungkinan bias-nya.']],
-    ['Keputusan besar yang kamu ambil?', ['Ikut kata orang.', 'Berdasarkan perasaan.', 'Berdasarkan data yang sedikit.', 'Berdasarkan data dan skenario, dengan syarat yang jelas.']],
-    ['Ada tugas yang bisa dikerjakan orang lain. Kamu?', ['Kerjakan sendiri.', 'Kadang minta bantuan.', 'Sering delegasi tanpa instruksi jelas.', 'Delegasi dengan instruksi, tenggat, dan cara memeriksa.']],
-    ['Tim tidak sepakat. Kamu?', ['Diam.', 'Menghindar.', 'Memaksakan kehendak.', 'Mendengar, menimbang, dan memutuskan dengan alasan jelas.']],
-    ['Kamu punya tim atau mitra?', ['Tidak.', 'Satu orang tanpa peran jelas.', 'Beberapa orang dengan peran kabur.', 'Peran jelas dan ada pertemuan rutin.']],
-    ['Legalitas dan perjanjian usahamu?', ['Tidak pernah dipikirkan.', 'Nanti saja.', 'Dipikirkan saat ada masalah.', 'Disiapkan sejak awal, sederhana tapi jelas.']],
-    ['Kas atau persediaan usahamu?', ['Tidak tahu.', 'Kira-kira.', 'Dicatat sebagian.', 'Dicatat dan dicek rutin.']],
-    ['Rencana cadangan jika usaha gagal bulan ini?', ['Tidak ada.', 'Ada keinginan saja.', 'Ada rencana kasar.', 'Ada batas kerugian yang ditentukan.']]
+    ['Kamu melihat orang kesulitan memesan makanan di kantor. Apa yang kamu lakukan?',
+      ['Tidak ada yang bisa dilakukan, itu bukan urusanku.', 'Memikirkan solusi yang bagus, lalu mungkin cerita ke teman.', 'Mencatat masalahnya dan mencari beberapa cara yang bisa dicoba.', 'Mencatat masalahnya, mencari cara, dan menguji satu solusi kecil dalam seminggu.'],
+      ['Wajar kalau belum terpikir. Tapi setiap kesulitan kecil di sekitar kita adalah peluang usaha. Coba mulai dengan bertanya: "Kenapa ini sulit, dan apa yang bisa membuatnya lebih mudah?"',
+       'Ide yang bagus sudah muncul, dan itu awal yang baik. Tantangannya ada di langkah berikutnya: mengubah ide menjadi tindakan. Catat ide ini hari ini supaya tidak hilang.',
+       'Kamu sudah berpikir seperti pengusaha: mencatat masalah dan mencari cara. Langkah berikutnya, pilih satu cara dan tanyakan ke tiga orang apakah mereka mau mencobanya.',
+       'Luar biasa. Kamu mencatat masalah, mencari solusi, dan mengujinya. Itu inti kewirausahaan. Lanjutkan kebiasaan ini untuk masalah lain.']],
+    ['Diminta 10 ide usaha untuk daerahmu, apa yang bisa kamu berikan?',
+      ['Tidak bisa menyebut satu pun.', '1–2 ide yang biasa saja.', '5 ide dengan alasan singkat.', '10 ide, masing-masing dengan siapa pembelinya dan kenapa mereka mau membeli.'],
+      ['Tidak apa-apa. Mulai dari kebiasaan harian: setiap hari catat satu hal di sekitarmu yang bisa diperbaiki. Dalam sebulan, kamu akan punya banyak bahan ide.',
+       'Kamu sudah punya beberapa ide. Coba tambahkan satu hal untuk setiap ide: siapa yang akan membelinya.',
+       'Bagus, kamu sudah punya alasan di setiap ide. Untuk langkah berikutnya, tambahkan perkiraan berapa banyak orang yang membutuhkannya.',
+       'Sangat kuat. Kamu sudah memikirkan pelanggan dan alasan mereka membeli. Pilih satu ide dan uji dengan lima calon pembeli minggu ini.']],
+    ['Ide yang kamu sukai dibilang temanmu sudah banyak. Kamu?',
+      ['Batal.', 'Tetap jalan tanpa perubahan.', 'Mencari pembeda kecil.', 'Mencari celah yang belum digarap pesaing, lalu mengujinya ke calon pembeli.'],
+      ['Membatalkan cepat bisa membuat peluang hilang. Coba tanyakan dulu: "Apa yang membuat orang tetap memilih yang sudah ada?" Jawabannya bisa jadi pintu masuk.',
+       'Tetap jalan itu boleh, tapi ide yang sama dengan pesaing akan sulit menarik pembeli. Coba cari satu hal yang membuatnya berbeda.',
+       'Tepat. Mencari pembeda kecil itu baik. Untuk memastikannya berhasil, minta pendapat calon pembeli sebelum mengubah banyak hal.',
+       'Pola pikir yang sangat kuat. Kamu tidak hanya mencari pembeda, tapi juga mengujinya ke pembeli. Itu yang membuat ide bertahan.']],
+    ['Seminggu setelah punya ide produk, kondisinya?',
+      ['Masih ide di kepala.', 'Ada catatan tertulis.', 'Ada prototipe kasar.', 'Ada versi yang sudah bisa dipakai orang lain.'],
+      ['Ide di kepala belum bisa dijual. Coba tulis satu halaman: masalahnya apa, untuk siapa, dan solusinya apa.',
+       'Catatan adalah awal yang baik. Langkah berikutnya: buat contoh kasar, meski hanya gambar atau tulisan, supaya orang bisa melihatnya.',
+       'Prototipe kasar sudah ada. Tunjukkan ke tiga orang, catat reaksi mereka, lalu perbaiki.',
+       'Sudah ada versi yang dipakai orang lain. Itu sangat kuat. Fokus berikutnya: catat umpan balik dan tentukan perbaikan setiap minggu.']],
+    ['Proyekmu tertunda karena menunggu sesuatu yang sempurna. Biasanya kamu?',
+      ['Menunggu.', 'Menunggu sambil mencari informasi.', 'Memulai dengan versi minimal dan merevisinya.', 'Menetapkan tenggat dan merilis versi minimal.'],
+      ['Menunggu sampai sempurna membuat peluang lewat. Coba tetapkan batas waktu, misalnya dua minggu, lalu rilis apa pun yang sudah jadi.',
+       'Mencari informasi itu baik, tapi informasi tanpa tindakan tidak menghasilkan apa-apa. Tentukan satu tindakan kecil yang bisa kamu kerjakan besok.',
+       'Pendekatan yang tepat. Versi minimal membantumu belajar lebih cepat. Tambahkan satu hal: tentukan kapan kamu akan merevisinya.',
+       'Sangat kuat. Tenggat dan versi minimal membuatmu bergerak. Pertahankan kebiasaan ini.']],
+    ['Kamu punya 3 pekerjaan dan 1 jam. Kamu?',
+      ['Membuka semuanya dan tidak ada yang selesai.', 'Memilih yang paling menyenangkan.', 'Memilih yang paling mendesak.', 'Memilih yang paling berdampak dan menyelesaikannya.'],
+      ['Membuka semuanya membuat fokus terpecah. Tulis tiga pekerjaan itu, pilih satu, dan tutup yang lain selama 25 menit.',
+       'Mengerjakan yang menyenangkan itu wajar. Coba beri tanda pada pekerjaan yang paling berpengaruh pada penjualan atau pelanggan.',
+       'Pilihan yang masuk akal. Pekerjaan mendesak memang penting, tapi pastikan pekerjaan yang berdampak besar tidak terus tertunda.',
+       'Tepat sasaran. Memilih yang berdampak lalu menyelesaikannya adalah kebiasaan pengusaha yang kuat.']],
+    ['Kamu menemukan bidang baru yang asing. Langkah pertamamu?',
+      ['Mengabaikannya.', 'Melihat sebentar.', 'Mencari tahu dasar-dasarnya.', 'Mencari tahu, mencoba praktik kecil, dan bertanya ke ahli.'],
+      ['Mengabaikan bidang baru berarti melewatkan peluang. Coba luangkan 10 menit untuk membaca dasarnya saja.',
+       'Melihat sekilas adalah awal yang baik. Lanjutkan dengan satu sumber belajar dan catat satu hal yang kamu pahami.',
+       'Bagus, kamu mau memahami dasarnya. Langkah berikutnya: coba praktik kecil supaya pemahamanmu makin kuat.',
+       'Pendekatan yang lengkap. Praktik dan bertanya ke ahli mempercepat belajar. Teruskan.']],
+    ['Kapan terakhir kamu belajar keterampilan baru?',
+      ['Lebih dari setahun lalu.', '6–12 bulan lalu.', '1–6 bulan lalu.', 'Dalam sebulan terakhir, dan kamu mencatat hasilnya.'],
+      ['Belajar hal baru tidak harus besar. Pilih satu keterampilan kecil dan latih 20 menit per hari selama dua minggu.',
+       'Keinginan belajarmu sudah ada. Buat jadwal kecil, misalnya dua kali seminggu, agar tidak berhenti di tengah jalan.',
+       'Kebiasaan belajarmu sudah berjalan. Tambahkan catatan singkat setiap selesai belajar, supaya kemajuanmu terlihat.',
+       'Sangat kuat. Kamu belajar secara rutin dan mencatat hasilnya. Itu modal besar bagi pengusaha.']],
+    ['Kamu melakukan kesalahan penting. Reaksimu?',
+      ['Menyalahkan keadaan.', 'Minta maaf lalu lupa.', 'Mencari sebabnya.', 'Mencari sebabnya, mencatatnya, dan mengubah cara kerja agar tidak terulang.'],
+      ['Menyalahkan keadaan membuatmu sulit belajar darinya. Coba tanyakan: "Apa yang bisa saya ubah lain kali?"',
+       'Minta maaf itu baik, tapi tanpa perubahan kesalahan akan terulang. Coba tulis apa yang menyebabkannya.',
+       'Mencari sebab adalah langkah penting. Tambahkan satu langkah: tentukan satu perubahan kecil untuk mencegah terulang.',
+       'Sangat kuat. Kamu belajar dari kesalahan dan mengubah sistem. Itu ciri pengusaha yang tahan banting.']],
+    ['Kamu ingin berjualan di daerahmu. Apa yang kamu ketahui tentang calon pembeli?',
+      ['Hampir tidak tahu.', 'Tahu sedikit.', 'Tahu kebiasaan dan harga pesaing.', 'Tahu kebiasaan, daya beli, waktu mereka membeli, dan keluhan mereka.'],
+      ['Mengenal pasar adalah modal utama. Coba ngobrol dengan lima orang di lingkunganmu tentang apa yang mereka cari.',
+       'Sudah ada pengetahuan awal. Tambahkan pertanyaan: kapan mereka biasanya membeli, dan apa keluhan mereka?',
+       'Bagus, kamu tahu harga pesaing. Sekarang gali juga daya beli dan kebiasaan pembeli agar penawaranmu tepat sasaran.',
+       'Pengetahuan pasar yang sangat kuat. Gunakan informasi ini untuk menentukan produk dan harga.']],
+    ['Pesaing menurunkan harga. Kamu?',
+      ['Ikut menurunkan tanpa berpikir.', 'Tidak melakukan apa pun.', 'Membandingkan nilai produkmu dengan harga mereka.', 'Memeriksa apa yang pelanggan benar-benar hargai, lalu merespons dengan nilai, bukan hanya harga.'],
+      ['Ikut turun tanpa berpikir bisa menggerus keuntunganmu. Hitung dulu berapa margin yang tersisa sebelum mengikuti.',
+       'Diam juga bisa jadi pilihan, tapi kamu melewatkan kesempatan memahami pelanggan. Tanyakan ke pelanggan apa yang paling mereka hargai.',
+       'Membandingkan nilai produk itu baik. Langkah berikutnya: tonjolkan nilai yang paling dihargai pelanggan.',
+       'Sangat kuat. Kamu merespons dengan nilai, bukan hanya harga, dan itu melindungi keuntunganmu.']],
+    ['Untuk mengetahui kebutuhan pelanggan, kamu?',
+      ['Menebak.', 'Bertanya ke teman.', 'Menyebar kuesioner singkat.', 'Berbincang langsung dengan puluhan calon pembeli.'],
+      ['Menebak sering meleset. Tanyakan langsung ke tiga orang sebelum memutuskan apa pun.',
+       'Bertanya ke teman adalah awal yang baik. Tambahkan calon pembeli yang tidak mengenalmu, agar jawabannya lebih jujur.',
+       'Kuesioner itu bagus. Untuk hasil yang lebih dalam, tambahkan wawancara singkat dengan beberapa responden.',
+       'Sangat kuat. Percakapan langsung memberi wawasan yang tidak bisa didapat dari angka saja.']],
+    ['Calon pembeli berkata "Saya pikir-pikir dulu". Kamu?',
+      ['Diam.', 'Menerima begitu saja.', 'Menanyakan keberatannya.', 'Menanyakan keberatannya, menjawabnya, dan menetapkan langkah berikutnya.'],
+      ['Diam membuat peluang hilang. Coba tanyakan dengan ramah: "Apa yang membuat Anda masih ragu?"',
+       'Menerima begitu saja membuatmu tidak tahu alasannya. Tanyakan keberatannya agar kamu bisa membantu.',
+       'Bagus, kamu menggali keberatan. Tambahkan langkah berikutnya: tawarkan jadwal tindak lanjut yang jelas.',
+       'Sangat kuat. Kamu menjawab keberatan dan menetapkan langkah berikutnya. Itu teknik penjualan yang matang.']],
+    ['Setelah presentasi 30 menit, calon pembeli belum memberi jawaban jelas. Kamu?',
+      ['Tidak tahu harus berkata apa.', 'Menunggu.', 'Menawarkan diskon.', 'Bertanya, "Apa yang perlu terjadi agar kamu bisa memutuskan hari ini?"'],
+      ['Tidak apa-apa, ini keterampilan yang bisa dilatih. Coba ajukan pertanyaan terbuka, misalnya: "Apa yang paling Anda butuhkan?"',
+       'Menunggu bisa membuat keputusan tertunda. Ajukan satu pertanyaan langsung agar calon pembeli merasa diajak bicara.',
+       'Diskon bisa menurunkan harga, tapi belum tentu menjawab keraguan. Tanyakan dulu apa yang membuat mereka ragu.',
+       'Sangat kuat. Pertanyaan itu membuat calon pembeli menyebut syarat keputusannya sendiri.']],
+    ['Berapa kali kamu menawarkan produk ke calon pembeli dalam sebulan terakhir?',
+      ['Hampir tidak pernah.', 'Beberapa kali.', 'Rutin setiap minggu.', 'Terjadwal dan setiap prospek dicatat.'],
+      ['Menawarkan produk perlu dibiasakan. Coba targetkan tiga tawaran per minggu, mulai dari orang terdekat.',
+       'Sudah ada usaha. Jadikan rutin, misalnya setiap minggu, agar peluang tidak tercecer.',
+       'Kebiasaan yang bagus. Tambahkan catatan untuk setiap calon pembeli supaya tidak ada yang terlupakan.',
+       'Sangat kuat. Terjadwal dan tercatat adalah ciri penjual profesional.']],
+    ['Kamu ingin orang mengenal produkmu. Yang pertama kamu lakukan?',
+      ['Belum ada.', 'Mengunggah sesekali.', 'Posting secara rutin.', 'Merencanakan pesan dan saluran berdasarkan siapa pembelinya.'],
+      ['Mulai dari yang sederhana. Tentukan satu tempat untuk memperkenalkan produkmu, misalnya status WhatsApp atau media sosial.',
+       'Mengunggah sesekali membuat orang lupa. Coba tentukan jadwal, misalnya dua kali seminggu.',
+       'Posting rutin sudah baik. Sekarang tanyakan: pesan apa yang ingin diingat pembeli?',
+       'Sangat kuat. Kamu merancang pesan dan saluran sesuai pembelinya. Itu kunci pemasaran yang efektif.']],
+    ['Orang yang pernah membeli darimu?',
+      ['Tidak tahu harus berkata apa.', 'Kadang merekomendasikan.', 'Sering merekomendasikan.', 'Aktif merekomendasikan dan bersedia memberi testimoni.'],
+      ['Tidak apa-apa, mulai dari hal kecil. Setelah pelanggan puas, tanyakan: "Kalau ada teman yang butuh, bisa tolong disebutkan?"',
+       'Sudah ada rekomendasi, itu modal. Buat cara sederhana untuk memintanya, misalnya kartu ucapan kecil.',
+       'Rekomendasi yang sering itu sangat baik. Sekarang minta testimoni tertulis untuk dipakai di pemasaran.',
+       'Sangat kuat. Pelanggan yang bersedia memberi testimoni adalah aset pemasaran terbaik.']],
+    ['Bagaimana orang yang belum mengenalmu melihat usahamu?',
+      ['Tidak ada kesan.', 'Ada, tapi tidak konsisten.', 'Konsisten dalam satu–dua hal.', 'Konsisten dalam nama, pesan, kualitas, dan layanan.'],
+      ['Brand dibangun dari konsistensi. Mulai dengan satu nama dan satu warna yang dipakai di semua tempat.',
+       'Sudah ada kesan, tapi belum konsisten. Samakan nama, warna, dan cara bicara di setiap saluran.',
+       'Sudah konsisten di beberapa hal. Lengkapi dengan kualitas dan layanan yang sama di setiap titik kontak.',
+       'Sangat kuat. Kamu konsisten di seluruh pengalaman pelanggan. Itu membuatmu mudah diingat.']],
+    ['Kamu menjual produk Rp100.000. Biaya bahan Rp60.000 dan biaya lain Rp10.000 per unit. Berapa untung per unit?',
+      ['Tidak tahu.', 'Kira-kira.', 'Benar, tetapi tidak memperhitungkan biaya tetap.', 'Benar, dan tahu titik impasnya.'],
+      ['Tidak apa-apa, ini hitungan dasar yang penting. Rumusnya: harga jual dikurangi semua biaya per unit. Hasilnya adalah untung per unit.',
+       'Perkiraan itu awal yang baik, tapi usaha perlu angka pasti. Hitung dengan rumus: harga jual dikurangi biaya bahan dan biaya lain.',
+       'Hitunganmu sudah benar. Sekarang tambahkan biaya tetap, seperti sewa atau alat, untuk tahu untung bersihnya.',
+       'Sangat kuat. Kamu paham untung per unit dan titik impas. Itu fondasi keuangan usaha.']],
+    ['Uang usaha dan uang pribadimu?',
+      ['Tercampur.', 'Sering tercampur.', 'Dicatat, tetapi tidak rutin.', 'Dipisah dan dicatat setiap minggu.'],
+      ['Pisahkan dulu, ini langkah penting. Buka satu rekening atau dompet khusus untuk usaha.',
+       'Sering tercampur membuat untung sulit terlihat. Catat setiap transaksi usaha di satu buku atau aplikasi.',
+       'Sudah dicatat, itu bagus. Jadikan rutin setiap minggu supaya kamu bisa melihat tren.',
+       'Sangat kuat. Pemisahan dan pencatatan rutin membuatmu tahu kondisi usaha yang sebenarnya.']],
+    ['Sebelum mengeluarkan uang untuk usaha, kamu biasanya?',
+      ['Tidak menghitung.', 'Menghitung sekilas.', 'Menghitung dasarnya.', 'Membuat proyeksi dan skenario jika hasilnya buruk.'],
+      ['Mengeluarkan uang tanpa menghitung itu berisiko. Tanyakan: "Kapan uang ini kembali, dan dari mana?"',
+       'Hitungan sekilas sudah baik. Tambahkan perkiraan waktu balik modal agar keputusanmu lebih jelas.',
+       'Menghitung dasarnya sudah tepat. Tambahkan skenario jika penjualan lebih rendah dari perkiraan.',
+       'Sangat kuat. Kamu menyiapkan skenario terburuk. Itu membuat usaha lebih tahan banting.']],
+    ['Kamu punya ide produk baru. Cara mengujinya?',
+      ['Langsung dibuat.', 'Bertanya ke teman.', 'Survei kecil.', 'Meminta calon pembeli mendaftar atau membayar dulu.'],
+      ['Langsung membuat bisa membuang waktu jika pasarnya tidak ada. Coba uji dulu dengan contoh sederhana.',
+       'Teman bisa memberi pendapat, tapi mereka mungkin sungkan berkata jujur. Cari calon pembeli yang tidak mengenalmu.',
+       'Survei kecil itu bagus. Akan lebih kuat jika calon pembeli diminta mendaftar atau membayar lebih dulu.',
+       'Sangat kuat. Pra-pesan membuktikan minat nyata. Itu cara paling jujur untuk menguji ide.']],
+    ['Teman memberi tanggapan positif terhadap ide itu. Kamu?',
+      ['Langsung percaya.', 'Senang saja.', 'Curiga, tapi tetap melanjutkan.', 'Mengujinya lagi ke pembeli sungguhan yang belum mengenalmu.'],
+      ['Pujian dari teman menyenangkan, tapi belum membuktikan pasar. Coba cari calon pembeli yang belum mengenalmu.',
+       'Senang itu wajar. Lanjutkan dengan langkah yang lebih konkret: minta mereka mencoba atau membayar.',
+       'Kehati-hatian itu baik. Sekarang buktikan dengan uji ke pembeli sungguhan.',
+       'Sangat kuat. Kamu tidak mudah puas dan menguji ulang ke pasar. Itu pola pikir pengusaha.']],
+    ['Pelanggan yang sudah membayar kembali membeli. Kamu?',
+      ['Tidak tahu.', 'Kadang tahu.', 'Sering tahu, tapi tidak dicatat.', 'Tahu, dicatat, dan tahu alasannya.'],
+      ['Tidak tahu alasan pelanggan kembali itu wajar di awal. Mulai dengan bertanya: "Apa yang membuat kamu kembali?"',
+       'Kadang tahu itu baik. Catat setiap pelanggan yang kembali, supaya polanya terlihat.',
+       'Sering tahu tapi tidak dicatat mudah terlupa. Buat catatan sederhana berisi nama dan alasannya.',
+       'Sangat kuat. Kamu tahu alasan pelanggan kembali dan mencatatnya. Itu dasar pertumbuhan usaha.']],
+    ['Berapa proyek usaha yang sedang kamu kerjakan bersamaan?',
+      ['Lebih dari 5.', '4–5.', '2–3.', '1 utama dengan paling banyak 1 pendukung.'],
+      ['Terlalu banyak proyek membuat semuanya lambat. Pilih satu proyek utama dan tunda sisanya.',
+       'Empat sampai lima proyek cukup banyak. Pilih dua yang paling penting dan tunda yang lain.',
+       'Dua sampai tiga proyek masih wajar. Tentukan satu yang utama agar fokusmu tidak terbagi.',
+       'Sangat kuat. Fokus pada satu proyek utama membuat hasilmu lebih cepat selesai.']],
+    ['Seberapa sering proyekmu selesai dan dirilis?',
+      ['Jarang.', 'Kadang.', 'Sering selesai, tapi lama.', 'Biasanya selesai dan dirilis tepat waktu.'],
+      ['Proyek yang jarang selesai menurunkan kepercayaan diri. Pecah pekerjaan menjadi langkah kecil yang bisa selesai dalam sehari.',
+       'Kadang selesai itu tanda kemajuan. Tetapkan tanggal rilis agar proyek tidak berlarut-larut.',
+       'Sering selesai tapi lama. Batasi waktu setiap tahap agar lebih cepat sampai ke pasar.',
+       'Sangat kuat. Kamu merilis tepat waktu, sehingga pasar cepat memberi umpan balik.']],
+    ['Ide baru muncul saat proyek berjalan. Kamu?',
+      ['Langsung dikerjakan.', 'Ikut mengerjakan.', 'Mencatat sebagian.', 'Mencatat ke daftar, tetap fokus.'],
+      ['Mengerjakan ide baru langsung bisa memecah fokus. Catat dulu, lalu kerjakan setelah proyek utama selesai.',
+       'Ikut mengerjakan membuat dua pekerjaan tertunda. Simpan ide itu dan tinjau di akhir minggu.',
+       'Mencatat sebagian itu baik. Tulis semua ide ke satu daftar agar tidak ada yang hilang.',
+       'Sangat kuat. Kamu mencatat ide dan tetap fokus. Itu disiplin yang penting.']],
+    ['Data penjualan turun 20%. Kamu?',
+      ['Panik.', 'Menyalahkan musim.', 'Mencari satu penyebab.', 'Mengecek beberapa kemungkinan dan menguji yang paling mungkin.'],
+      ['Panik membuat keputusan sulit jernih. Tarik napas, lalu cek angka per produk dan per hari.',
+       'Musim memang bisa berpengaruh, tapi jangan berhenti di situ. Cek juga harga, promosi, dan pesaing.',
+       'Mencari satu penyebab adalah langkah baik. Pastikan kamu juga menguji penyebab lain sebelum menyimpulkan.',
+       'Sangat kuat. Kamu menguji beberapa kemungkinan dan memilih yang paling mungkin untuk diuji.']],
+    ['Sumber informasi yang kamu pakai?',
+      ['Yang paling ramai dibicarakan.', 'Yang paling kamu sukai.', 'Satu sumber saja, dicek sekilas.', 'Beberapa sumber, dan kamu melihat kemungkinan bias-nya.'],
+      ['Yang paling ramai belum tentu benar. Cek minimal dua sumber sebelum mempercayai informasi.',
+       'Sumber yang disukai bisa menimbulkan bias. Cari sumber lain yang pandangannya berbeda.',
+       'Mengecek satu sumber itu awal. Tambahkan satu sumber lagi untuk dibandingkan.',
+       'Sangat kuat. Kamu memeriksa beberapa sumber dan menyadari bias. Itu kemampuan berpikir kritis.']],
+    ['Keputusan besar yang kamu ambil?',
+      ['Ikut kata orang.', 'Berdasarkan perasaan.', 'Berdasarkan data yang sedikit.', 'Berdasarkan data dan skenario, dengan syarat yang jelas.'],
+      ['Ikut kata orang bisa berisiko. Tanyakan dulu: "Apa datanya, dan apa alasannya?"',
+       'Perasaan penting, tapi keputusan besar perlu bukti. Tulis alasan dan data pendukungnya.',
+       'Data yang sedikit berisiko salah arah. Tambah data atau uji skala kecil sebelum memutuskan.',
+       'Sangat kuat. Kamu memakai data dan skenario dengan syarat yang jelas.']],
+    ['Ada tugas yang bisa dikerjakan orang lain. Kamu?',
+      ['Kerjakan sendiri.', 'Kadang minta bantuan.', 'Sering delegasi tanpa instruksi jelas.', 'Delegasi dengan instruksi, tenggat, dan cara memeriksa.'],
+      ['Mengerjakan semuanya sendiri cepat melelahkan. Serahkan satu tugas kecil yang tidak butuh keahlian khusus.',
+       'Kadang minta bantuan itu baik. Buat daftar tugas yang bisa dibagi agar tidak selalu dadakan.',
+       'Sering mendelegasikan itu bagus, tapi tanpa instruksi hasilnya bisa meleset. Tambahkan contoh dan tenggat.',
+       'Sangat kuat. Delegasi dengan instruksi dan tenggat membuat tim berjalan.']],
+    ['Tim tidak sepakat. Kamu?',
+      ['Diam.', 'Menghindar.', 'Memaksakan kehendak.', 'Mendengar, menimbang, dan memutuskan dengan alasan jelas.'],
+      ['Diam bisa membuat masalah terpendam. Tanyakan pendapat setiap orang dengan tenang.',
+       'Menghindar membuat konflik tidak selesai. Tentukan waktu untuk membahas perbedaan itu.',
+       'Memaksakan kehendak bisa membuat tim enggan bersuara. Dengarkan alasan mereka dulu.',
+       'Sangat kuat. Kamu mendengar, menimbang, lalu memutuskan. Itu kepemimpinan yang baik.']],
+    ['Kamu punya tim atau mitra?',
+      ['Tidak.', 'Satu orang tanpa peran jelas.', 'Beberapa orang dengan peran kabur.', 'Peran jelas dan ada pertemuan rutin.'],
+      ['Berusaha sendiri bisa, tapi kerja tim membuat usaha lebih cepat berkembang. Mulai dengan satu mitra untuk tugas tertentu.',
+       'Satu orang sudah membantu. Tentukan peran yang jelas agar kerja sama tidak tumpang tindih.',
+       'Beberapa orang sudah ada. Perjelas peran masing-masing dan tentukan pertemuan rutin.',
+       'Sangat kuat. Peran yang jelas dan pertemuan rutin membuat tim solid.']],
+    ['Legalitas dan perjanjian usahamu?',
+      ['Tidak pernah dipikirkan.', 'Nanti saja.', 'Dipikirkan saat ada masalah.', 'Disiapkan sejak awal, sederhana tapi jelas.'],
+      ['Legalitas penting sejak awal. Mulai dengan mencatat kesepakatan sederhana secara tertulis.',
+       'Nanti saja sering terlambat. Siapkan dokumen dasar sebelum usaha berjalan lebih besar.',
+       'Dipikirkan saat masalah datang itu berisiko. Siapkan dokumen sederhana sekarang.',
+       'Sangat kuat. Kamu menyiapkan perjanjian sejak awal, dan itu melindungi usaha serta orang-orang di dalamnya.']],
+    ['Kas atau persediaan usahamu?',
+      ['Tidak tahu.', 'Kira-kira.', 'Dicatat sebagian.', 'Dicatat dan dicek rutin.'],
+      ['Tidak tahu kondisi kas membuat sulit mengambil keputusan. Mulai dengan mencatat uang masuk dan keluar setiap hari.',
+       'Perkiraan itu awal yang baik. Catat angka pasti agar kamu tahu kondisi sebenarnya.',
+       'Sebagian sudah dicatat. Lengkapi dengan persediaan dan lakukan pengecekan rutin.',
+       'Sangat kuat. Kamu mencatat dan mengecek rutin, dan itu menjaga usaha tetap sehat.']],
+    ['Rencana cadangan jika usaha gagal bulan ini?',
+      ['Tidak ada.', 'Ada keinginan saja.', 'Ada rencana kasar.', 'Ada batas kerugian yang ditentukan.'],
+      ['Tanpa cadangan, usaha mudah goyah. Buat satu rencana sederhana: jika bulan ini rugi, apa yang akan kamu kurangi?',
+       'Keinginan sudah baik. Ubah menjadi rencana tertulis, lengkap dengan langkah dan angkanya.',
+       'Rencana kasar sudah ada. Tentukan batas kerugian agar kamu tahu kapan harus berhenti atau mengubah arah.',
+       'Sangat kuat. Kamu punya batas kerugian yang jelas. Itu tanda pengusaha yang matang.']]
   ];
   var KUNCI_LEVEL = [[40, 'Rendah'], [70, 'Berkembang'], [90, 'Kuat'], [101, 'Sangat kuat']];
   var KUNCI_TOTAL = [[40, 'Masih tahap awal'], [60, 'Sedang berkembang'], [80, 'Siap mencoba lebih serius'], [101, 'Siap berjalan']];
+  var KODE_CEPAT = 'LANGSUNG';
   var SIMPAN = 'seberapaEntrepreneur.v1';
 
   // ---------- util ----------
   function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function tampil(id, ya) { $(id).classList.toggle('sembunyi', !ya); }
   function bandingkan(tabel, nilai) { for (var i = 0; i < tabel.length; i++) if (nilai < tabel[i][0]) return tabel[i][1]; return tabel[tabel.length - 1][1]; }
   function toast(t) { var el = $('toast'); el.textContent = t; el.classList.remove('sembunyi'); clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.add('sembunyi'); }, 2200); }
@@ -242,7 +442,16 @@
     else tampilHasil();
   };
 
-  // ---------- diagram radar (sama gaya dengan bagan sebelumnya) ----------
+  // kode cepat: isi jawaban acak lalu langsung ke hasil (untuk melihat tampilan hasil)
+  $('btnKode').onclick = function () {
+    if ($('kodeCepat').value.trim().toUpperCase() !== KODE_CEPAT) return toast('Kode tidak dikenal.');
+    jawab = SOAL.map(function () { return Math.floor(Math.random() * 4); });
+    i = SOAL.length - 1;
+    simpanJSON(SIMPAN, { jawab: jawab, i: i });
+    tampilHasil();
+  };
+
+  // ---------- diagram radar ----------
   function gambarRadar(skor) {
     var svg = $('radar'), NS = 'http://www.w3.org/2000/svg', n = PARAM.length, cx = 500, cy = 340, R = 220;
     while (svg.childNodes.length > 2) svg.removeChild(svg.lastChild);
@@ -275,6 +484,24 @@
     });
   }
 
+  // ---------- analisa per jawaban ----------
+  function lencanaNilai(n) {
+    return n === 3 ? '<span class="lencana l3">paling kuat</span>' : n === 2 ? '<span class="lencana l2">sudah baik</span>' :
+      n === 1 ? '<span class="lencana l1">berkembang</span>' : '<span class="lencana l0">perlu latihan</span>';
+  }
+  function tampilAnalisa() {
+    var html = '';
+    SOAL.forEach(function (s, n) {
+      var k = jawab[n];
+      if (k == null) return;
+      html += '<div class="analisa"><b>Soal ' + (n + 1) + ' · ' + esc(PARAM[Math.floor(n / 3)]) + '</b>' + lencanaNilai(k) +
+        '<p class="mut" style="margin:6px 0 0">' + esc(s[0]) + '</p>' +
+        '<p class="pilihan">Kamu memilih: <b>' + String.fromCharCode(97 + k) + ')</b> ' + esc(s[1][k]) + '</p>' +
+        '<div class="catatan">' + esc(s[2][k]) + '</div></div>';
+    });
+    $('analisa').innerHTML = html;
+  }
+
   // ---------- layar hasil ----------
   function tampilHasil() {
     var hs = hitungSkor();
@@ -296,6 +523,7 @@
     $('kuat').innerHTML = '<ul class="tips">' + kuat.map(function (x) { return '<li><b>' + PARAM[x.k] + '</b> (' + x.v + ')</li>'; }).join('') + '</ul>' +
       '<p class="mut">Pertahankan dan pakai kekuatan ini untuk menutup kelemahanmu.</p>';
     $('lemah').innerHTML = '<ul class="tips">' + lemah.map(function (x) { return '<li><b>' + PARAM[x.k] + '</b> (' + x.v + '): ' + TIPS[x.k] + '</li>'; }).join('') + '</ul>';
+    tampilAnalisa();
     window.scrollTo(0, 0);
   }
 
