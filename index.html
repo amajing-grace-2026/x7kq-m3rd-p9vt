@@ -50,6 +50,14 @@
   .l0 { background:#fee2e2; color:#991b1b; }
   .pilihan { font-size:14px; color:var(--txt); margin:4px 0; }
   .catatan { font-size:14px; color:var(--txt); background:#fff; border-left:3px solid var(--biru); padding:8px 12px; margin:6px 0 0; border-radius:0 8px 8px 0; }
+  .promo { display:flex; gap:12px; align-items:center; text-decoration:none; color:var(--txt); background:#fff; border:1px solid var(--garis); border-left:4px solid var(--oranye); border-radius:12px; padding:14px; margin:12px 0; }
+  .promo:hover { border-color: var(--oranye); }
+  .promo .ik { font-size:28px; }
+  .promo .label { font-size:11px; color:var(--mut); text-transform:uppercase; letter-spacing:.04em; }
+  .promo b { display:block; font-size:16px; }
+  .promo span.isi { font-size:14px; color:var(--mut); }
+  .share { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:12px; }
+  .btn.wa { background:#25d366; border-color:#25d366; color:#fff; font-weight:600; text-decoration:none; }
   svg text { font-family: system-ui, sans-serif; }
   footer { border-top: 1px solid var(--garis); margin-top: 32px; padding-top: 16px; padding-bottom: 32px; font-size: 14px; color: var(--mut); }
   footer a { color: var(--biru); }
@@ -75,6 +83,10 @@
       <button class="btn" id="btnKode">Buka hasil</button>
     </div>
   </section>
+  <a class="promo" href="https://amajing-grace-2026.github.io/5bip-xdq3-ghj1/" target="_blank" rel="noopener">
+    <span class="ik" aria-hidden="true">🚀</span>
+    <span><span class="label">Promosi · Amajing Labs</span><b>Coba aplikasi dan game lain dari Amajing Labs</b><span class="isi">Ada di Amajing Portal, bisa dibuka langsung dari browser.</span></span>
+  </a>
 
   <!-- layar soal -->
   <section id="soal" class="sembunyi">
@@ -117,6 +129,20 @@
     <h2>Analisa jawabanmu</h2>
     <p class="mut">Setiap jawaban punya catatan. Jawaban yang belum paling kuat tidak berarti salah. Itu peluang untuk berlatih.</p>
     <div class="kartu" id="analisa"></div>
+
+    <div class="kartu" style="text-align:center">
+      <b>Ajak teman mencoba tes ini</b>
+      <div class="share">
+        <button class="btn utama" id="btnShare">📤 Bagikan</button>
+        <a class="btn wa" id="btnWa" target="_blank" rel="noopener" href="#">WhatsApp</a>
+        <button class="btn" id="btnSalinLink">Salin link</button>
+      </div>
+    </div>
+
+    <a class="promo" href="https://amajing-grace-2026.github.io/5bip-xdq3-ghj1/" target="_blank" rel="noopener">
+      <span class="ik" aria-hidden="true">🚀</span>
+      <span><span class="label">Promosi · Amajing Labs</span><b>Lanjutkan dengan aplikasi dan game lain</b><span class="isi">Buka Amajing Portal dan pilih yang kamu suka.</span></span>
+    </a>
 
     <div class="nav">
       <button class="btn" id="btnUlang">Ulangi tes</button>
@@ -542,6 +568,25 @@
     if (jawab.every(function (x) { return x != null; }) && ambilJSON(SIMPAN + '.hasil')) { tampilHasil(); }
     else if (jawab.some(function (x) { return x != null; })) { mulai(true); }
   }
+
+  // ---------- bagikan ----------
+  var URL_SITUS = 'https://amajing-grace-2026.github.io/x7kq-m3rd-p9vt/';
+  var TEKS_SHARE = 'Coba tes "Seberapa Entrepreneur kamu?" — 36 soal, 12 parameter, dan ada diagram hasilnya. Coba juga yuk!';
+  function bagikan() {
+    if (navigator.share) {
+      navigator.share({ title: 'Seberapa Entrepreneur kamu?', text: TEKS_SHARE, url: URL_SITUS }).catch(function () {});
+    } else {
+      salinLink();
+    }
+  }
+  function salinLink() {
+    var teks = TEKS_SHARE + ' ' + URL_SITUS;
+    if (navigator.clipboard) navigator.clipboard.writeText(teks).then(function () { toast('Link dan teks disalin.'); }, function () { toast('Gagal menyalin.'); });
+    else toast('Browser tidak mendukung salin.');
+  }
+  $('btnShare').onclick = bagikan;
+  $('btnSalinLink').onclick = salinLink;
+  $('btnWa').href = 'https://wa.me/?text=' + encodeURIComponent(TEKS_SHARE + ' ' + URL_SITUS);
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(function () {});
 })();
