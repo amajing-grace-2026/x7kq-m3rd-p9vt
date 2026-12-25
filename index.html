@@ -578,7 +578,7 @@
     { gambar: 'ads/c.jpg', url: GH + 'ti35-1ipi-t3en/', nama: 'Toko Komputer' },
     { gambar: 'ads/d.jpg', url: GH + 'wm9d-83sq-y1cx/', nama: 'Amajing Defender' },
     { gambar: 'ads/e.jpg', url: GH + '5gcx-64k1-i1w1/', nama: 'Ojek Hujan' },
-    { gambar: 'ads/f.jpg', url: GH + 'dunia-awal/', nama: 'Dunia Awal' },
+    { gambar: 'ads/f.jpg', hp: 'ads/f-hp.jpg', url: GH + 'dunia-awal/', nama: 'Dunia Awal' },
     { gambar: 'ads/g.jpg', url: GH + 'ul8v-ddod-vdh3/', nama: 'Warung Kopi Naik Kelas' },
     { gambar: 'ads/h.jpg', url: GH + '5bip-xdq3-ghj1/', nama: 'Amajing Portal' },
     { gambar: 'ads/i.jpg', url: GH + '5bip-xdq3-ghj1/', nama: 'Amajing Portal' },
@@ -593,7 +593,11 @@
       var a = document.createElement('a');
       a.className = 'slide'; a.href = s.url; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', s.nama);
       var img = document.createElement('img'); img.src = s.gambar; img.alt = s.nama;
-      a.appendChild(img); track.appendChild(a);
+      if (s.hp) { // gambar khusus layar HP: tulisan lebih besar
+        var pic = document.createElement('picture'), so = document.createElement('source');
+        so.media = '(max-width:640px)'; so.srcset = s.hp; pic.appendChild(so); pic.appendChild(img); a.appendChild(pic);
+      } else a.appendChild(img);
+      track.appendChild(a);
     });
     SLIDES.forEach(function (s, k) {
       var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Banner ' + (k + 1) + ': ' + s.nama);
