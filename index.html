@@ -572,31 +572,32 @@
 
   // ---------- banner berganti (carousel) ----------
   var GH = 'https://amajing-grace-2026.github.io/';
+  // Banner diambil langsung dari portal (folder iklan/): ganti gambarnya di sana, semua halaman tes ikut berubah.
+  var PORTAL_ = GH + '5bip-xdq3-ghj1/', IKLAN_ = PORTAL_ + 'iklan/';
   var SLIDES = [
-    { gambar: 'ads/a.jpg', url: GH + 'Gamebalap/', nama: 'Neon Rush' },
-    { gambar: 'ads/b.jpg', url: GH + '5bip-xdq3-ghj1/', nama: 'Amajing Portal' },
-    { gambar: 'ads/c.jpg', url: GH + 'ti35-1ipi-t3en/', nama: 'Toko Komputer' },
-    { gambar: 'ads/d.jpg', url: GH + 'wm9d-83sq-y1cx/', nama: 'Amajing Defender' },
-    { gambar: 'ads/e.jpg', url: GH + '5gcx-64k1-i1w1/', nama: 'Ojek Hujan' },
-    { gambar: 'ads/f.jpg', hp: 'ads/f-hp.jpg', url: GH + 'dunia-awal/', nama: 'Dunia Awal' },
-    { gambar: 'ads/g.jpg', url: GH + 'ul8v-ddod-vdh3/', nama: 'Warung Kopi Naik Kelas' },
-    { gambar: 'ads/h.jpg', url: GH + '5bip-xdq3-ghj1/', nama: 'Amajing Portal' },
-    { gambar: 'ads/i.jpg', url: GH + '5bip-xdq3-ghj1/', nama: 'Amajing Portal' },
-    { gambar: 'ads/j.jpg', url: GH + '5bip-xdq3-ghj1/', nama: 'Amajing Portal' },
-    { gambar: 'ads/k.jpg', url: GH + '5bip-xdq3-ghj1/', nama: 'Amajing Portal (semua game)' }
+    { gambar: 'a', url: GH + 'Gamebalap/', nama: 'Neon Rush' },
+    { gambar: 'd', url: GH + 'wm9d-83sq-y1cx/', nama: 'Amajing Defender' },
+    { gambar: 'b', url: PORTAL_, nama: 'Amajing Portal' },
+    { gambar: 'g', url: GH + 'ul8v-ddod-vdh3/', nama: 'Warung Kopi Naik Kelas' },
+    { gambar: 'l', url: GH + '9g6v-wpau-xb59/', nama: 'Ngebut Malang' },
+    { gambar: 'h', url: PORTAL_, nama: 'Amajing Portal' },
+    { gambar: 'c', url: GH + 'ti35-1ipi-t3en/', nama: 'Toko Komputer' },
+    { gambar: 'f', url: GH + 'dunia-awal/', nama: 'Dunia Awal' },
+    { gambar: 'i', url: PORTAL_, nama: 'Amajing Portal' },
+    { gambar: 'e', url: GH + '5gcx-64k1-i1w1/', nama: 'Ojek Hujan' },
+    { gambar: 'j', url: PORTAL_, nama: 'Amajing Portal' },
+    { gambar: 'k', url: PORTAL_, nama: 'Amajing Portal (semua game)' }
   ];
-  var JEDA_MS = 3000;
+  (function () { var s = document.createElement('script'); s.src = IKLAN_ + 'gerak.js?v=26'; document.head.appendChild(s); })();
+  var JEDA_MS = 4000;
   function buatCarousel(el) {
     var track = document.createElement('div'); track.className = 'track';
     var dots = document.createElement('div'); dots.className = 'dots';
     SLIDES.forEach(function (s) {
       var a = document.createElement('a');
       a.className = 'slide'; a.href = s.url; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', s.nama);
-      var img = document.createElement('img'); img.src = s.gambar; img.alt = s.nama;
-      if (s.hp) { // gambar khusus layar HP: tulisan lebih besar
-        var pic = document.createElement('picture'), so = document.createElement('source');
-        so.media = '(max-width:640px)'; so.srcset = s.hp; pic.appendChild(so); pic.appendChild(img); a.appendChild(pic);
-      } else a.appendChild(img);
+      var img = document.createElement('img'); img.width = 900; img.height = 470; img.loading = 'lazy'; img.alt = s.nama;
+      img.setAttribute('data-gerak', ''); img.src = IKLAN_ + s.gambar + '.jpg?v=26'; a.appendChild(img);
       track.appendChild(a);
     });
     SLIDES.forEach(function (s, k) {

@@ -1,6 +1,6 @@
 // Service worker "Seberapa Entrepreneur kamu?" — jaringan dulu, cache cadangan saat offline.
 // Naikkan CACHE setiap rilis.
-const CACHE = 'entrepreneur-quiz-v6';
+const CACHE = 'entrepreneur-quiz-v7';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './favicon-32.png'];
 
 self.addEventListener('install', e => {
@@ -16,6 +16,7 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   const req = e.request;
+  if (req.url.split('?')[0].endsWith('.mp4')) return; // video banner langsung dari jaringan (Safari perlu Range)
   if (req.method !== 'GET') return;
   e.respondWith(fetch(req).then(res => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
