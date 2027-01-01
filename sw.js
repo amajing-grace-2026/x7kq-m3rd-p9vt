@@ -1,6 +1,6 @@
 // Service worker "Seberapa Entrepreneur kamu?" — jaringan dulu, cache cadangan saat offline.
 // Naikkan CACHE setiap rilis.
-const CACHE = 'entrepreneur-quiz-v9';
+const CACHE = 'entrepreneur-quiz-v10';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './favicon-32.png'];
 
 self.addEventListener('install', e => {
